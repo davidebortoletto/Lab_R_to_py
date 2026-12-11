@@ -2,6 +2,7 @@
 
 import pandas as pd
 import numpy as np
+import statsmodels.formula.api as smf
 
 def load_penguins_data(path):
     """Load the dataset from a .csv file and returns a pd dataframe"""
@@ -33,6 +34,12 @@ def zscore_by_species(data, var):
     """Return the z-scores of the specified variable grouped by species"""
     return data.groupby("species", observed = True)[var].transform(zscore)
 
+def fit_mass_model(data):
+    """Fit a linear model predicting body mass from flipper length, species, and sex"""
+    fit = smf.ols("body_mass ~ flipper_len + species + sex", data=data).fit()
+    estimates = fit.params.to_numpy()
+    std_errors = fit.bse.to_numpy()
+    return pd.DataFrame({"term": fit.params.index, "estimate": estimates, "std_error": std_errors})
 
 
 

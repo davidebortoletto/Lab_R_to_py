@@ -5,6 +5,7 @@ import pandas as pd
 
 from r_to_python_lab.penguins import (
     clean_data,
+    fit_mass_model,
     load_penguins_data,
     summary_by_species,
     zscore,
@@ -54,3 +55,21 @@ def test_unusual_mass_matches_r():
     r = pd.read_csv(R_RESULTS / "unusual_mass.csv")
     np.testing.assert_allclose(unusual["body_mass"], r["body_mass"])
     np.testing.assert_allclose(z[z.abs() > 2.5], r["body_mass_z"])
+
+
+def test_mass_model_matches_r():
+    py = fit_mass_model(load_clean())
+    r = pd.read_csv(R_RESULTS / "mass_model.csv")
+    # statsmodels and R name the terms differently
+    r_names = {
+        "Intercept": "(Intercept)",
+        "flipper_len": "flipper_len",
+        "species[T.Chinstrap]": "speciesChinstrap",
+        "species[T.Gentoo]": "speciesGentoo",
+        "sex[T.male]": "sexmale",
+    }
+    py["term"] = py["term"].map(r_names)
+    merged = r.merge(py, on="term", suffixes=("_r", "_py"))
+    assert len(merged) == len(r)
+    np.testing.assert_allclose(merged["estimate_py"], merged["estimate_r"])
+    np.testing.assert_allclose(merged["std_error_py"], merged["std_error_r"])
