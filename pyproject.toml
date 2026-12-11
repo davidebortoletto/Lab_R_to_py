@@ -1,7 +1,7 @@
 [project]
 name = "r-to-python-lab"
 version = "0.1.0"
-description = "Add your description here"
+description = "Palmer penguins analysis: Python port of an R script"
 readme = "README.md"
 authors = [
     { email = "davide.bortoletto.2@studenti.unipd.it" }
