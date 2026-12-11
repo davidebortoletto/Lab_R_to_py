@@ -41,7 +41,18 @@ def fit_mass_model(data):
     std_errors = fit.bse.to_numpy()
     return pd.DataFrame({"term": fit.params.index, "estimate": estimates, "std_error": std_errors})
 
-
+def boot_diff(x, g, B=2000, seed=42):
+    """bootstrap for the difference in means between two groups"""
+    x = np.asarray(x)
+    g = np.asarray(g)
+    rng = np.random.default_rng(seed)
+    diffs = np.zeros(B)
+    for b in range(B):
+        idx = rng.integers(0, len(x), size = len(x))
+        xboot = x[idx]
+        gboot = g[idx]
+        diffs[b] = xboot[gboot == "male"].mean() - xboot[gboot == "female"].mean()
+    return diffs
 
 
 
